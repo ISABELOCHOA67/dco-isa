@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DCO-ISA — Diagnóstico de Competitividad Organizacional</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+
+  :root {
+    --navy: #0d1f3c;
+    --navy-mid: #142850;
+    --navy-light: #1a3a6e;
+    --accent: #2f80ed;
+    --accent-light: #4a9af5;
+    --gold: #f4a932;
+    --white: #ffffff;
+    --gray-50: #f8fafc;
+    --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0;
+    --gray-400: #94a3b8;
+    --gray-600: #475569;
+    --gray-800: #1e293b;
+    --green: #10b981;
+    --red: #ef4444;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-800);
+    min-height: 100vh;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    background: var(--navy);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; }
+  .dc-badge {
+    width: 34px; height: 34px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800; font-size: 14px; color: white;
+    letter-spacing: -0.5px;
+  }
+  .topbar-title {
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .topbar-sub {
+    color: var(--gray-400);
+    font-size: 11px;
+    margin-top: 1px;
+  }
+  .admin-btn {
+    background: rgba(255,255,255,0.1);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-mid) 60%, var(--navy-light) 100%);
+    padding: 56px 24px 64px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(47,128,237,0.15) 0%, transparent 70%);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: -60px;
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(244,169,50,0.08) 0%, transparent 70%);
+  }
+  .hero h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 800;
+    color: white;
+    line-height: 1.2;
+    margin-bottom: 12px;
+    position: relative; z-index: 1;
+  }
+  .hero p {
+    color: rgba(255,255,255,0.65);
+    font-size: 14px;
+    max-width: 480px;
+    margin: 0 auto 36px;
+    line-height: 1.6;
+    position: relative; z-index: 1;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: relative; z-index: 1;
+  }
+  .stat-chip {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 12px 20px;
+    text-align: center;
+    backdrop-filter: blur(4px);
+    min-width: 90px;
+  }
+  .stat-num {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: white;
+    display: block;
+  }
+  .stat-label {
+    font-size: 10px;
+    color: rgba(255,255,255,0.55);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 3px;
+    display: block;
+  }
+
+  /* ── MAIN CONTAINER ── */
+  .main-wrap {
+    max-width: 760px;
+    margin: -28px auto 48px;
+    padding: 0 16px;
+    position: relative; z-index: 2;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .card-pad { padding: 28px 32px; }
+
+  /* ── LOGIN PANEL ── */
+  #loginPanel .card-pad { padding: 32px; }
+  .login-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--gray-800);
+    margin-bottom: 6px;
+  }
+  .login-sub {
+    font-size: 13px;
+    color: var(--gray-600);
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 7px;
+  }
+  .req { color: var(--red); margin-left: 2px; }
+  .text-input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--gray-800);
+    background: var(--gray-50);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    letter-spacing: 0.04em;
+  }
+  .text-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(47,128,237,0.12);
+    background: white;
+  }
+  .text-input::placeholder { color: var(--gray-400); font-size: 13px; }
+  .btn-primary {
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 16px;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.01em;
+  }
+  .btn-primary:hover { background: #1a6fd4; }
+  .btn-primary:active { transform: scale(0.99); }
+  .login-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--gray-400);
+    margin-top: 10px;
+  }
+  .error-msg {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #dc2626;
+    font-size: 13px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-top: 12px;
+    display: none;
+  }
+
+  /* ── COMPONENTES ── */
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-align: center;
+    margin: 28px 0 16px;
+  }
+  .components-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 0 0 8px;
+  }
+  .comp-item {
+    background: white;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .comp-item:hover {
+    border-color: var(--accent);
+    box-shadow: 0 2px 8px rgba(47,128,237,0.1);
+  }
+  .comp-icon {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .comp-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-800);
+    line-height: 1.3;
+  }
+  .comp-range {
+    font-size: 11px;
+    color: var(--gray-400);
+    margin-top: 2px;
+  }
+
+  /* ── FORMULARIO ── */
+  #formPanel { display: none; }
+
+  .form-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    padding: 24px 32px;
+    color: white;
+  }
+  .form-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .form-badge {
+    font-size: 11px;
+    background: rgba(255,255,255,0.15);
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+  .back-btn {
+    background: rgba(255,255,255,0.1);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .form-header h2 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .form-header p { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    padding: 16px 32px 0;
+    background: white;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--gray-600);
+    margin-bottom: 8px;
+  }
+  .progress-track {
+    height: 6px;
+    background: var(--gray-200);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  /* Secciones del form */
+  .form-section {
+    background: white;
+    border-radius: 0;
+    padding: 0 32px 28px;
+  }
+  .section-header {
+    border-left: 3px solid var(--accent);
+    padding: 20px 0 4px 16px;
+    margin-bottom: 24px;
+    margin-left: -32px;
+    padding-left: 32px;
+    background: linear-gradient(90deg, rgba(47,128,237,0.04) 0%, transparent 100%);
+  }
+  .section-header h3 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .section-header p {
+    font-size: 12px;
+    color: var(--gray-400);
+    margin-top: 3px;
+  }
+
+  .q-block {
+    margin-bottom: 22px;
+  }
+  .q-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--gray-800);
+    margin-bottom: 10px;
+    line-height: 1.5;
+    display: flex;
+    gap: 8px;
+  }
+  .q-num {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(47,128,237,0.1);
+    border-radius: 5px;
+    padding: 2px 7px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    height: fit-content;
+  }
+  .q-required { color: var(--red); font-size: 11px; margin-left: 4px; }
+
+  textarea.text-input {
+    min-height: 80px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  /* Radio / Checkbox groups */
+  .radio-group, .check-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .radio-group.column, .check-group.column {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .radio-opt, .check-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 13px;
+    color: var(--gray-700);
+    background: var(--gray-50);
+    user-select: none;
+  }
+  .radio-opt:hover, .check-opt:hover {
+    border-color: var(--accent);
+    background: white;
+    color: var(--gray-800);
+  }
+  .radio-opt input, .check-opt input { display: none; }
+  .radio-opt.selected, .check-opt.selected {
+    border-color: var(--accent);
+    background: rgba(47,128,237,0.08);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .radio-dot {
+    width: 14px; height: 14px;
+    border: 2px solid var(--gray-400);
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .radio-opt.selected .radio-dot {
+    border-color: var(--accent);
+    background: var(--accent);
+    box-shadow: inset 0 0 0 2px white;
+  }
+  .check-box {
+    width: 14px; height: 14px;
+    border: 2px solid var(--gray-400);
+    border-radius: 3px;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .check-opt.selected .check-box {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  /* Dividers */
+  .form-divider {
+    height: 1px;
+    background: var(--gray-200);
+    margin: 24px -32px;
+  }
+
+  /* Matrix table */
+  .matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  .matrix-table th {
+    background: var(--navy);
+    color: white;
+    padding: 10px 12px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .matrix-table th:first-child { text-align: left; border-radius: 0; }
+  .matrix-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--gray-200);
+    text-align: center;
+  }
+  .matrix-table td:first-child { text-align: left; color: var(--gray-700); }
+  .matrix-table tr:last-child td { border-bottom: none; }
+  .matrix-table tr:nth-child(even) td { background: var(--gray-50); }
+  .matrix-table select {
+    padding: 5px 8px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--gray-700);
+    background: white;
+    cursor: pointer;
+  }
+  .matrix-table select:focus { outline: none; border-color: var(--accent); }
+
+  /* Info box */
+  .info-box {
+    background: rgba(47,128,237,0.06);
+    border: 1px solid rgba(47,128,237,0.2);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--navy);
+    line-height: 1.6;
+    margin-bottom: 18px;
+  }
+  .info-box strong { font-weight: 600; }
+
+  /* Submit area */
+  .form-footer {
+    background: white;
+    padding: 24px 32px 32px;
+    border-top: 1px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .footer-note {
+    font-size: 12px;
+    color: var(--gray-400);
+    flex: 1;
+  }
+  .btn-submit {
+    padding: 13px 32px;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .btn-submit:hover { background: #059669; }
+
+  /* Success screen */
+  #successPanel {
+    display: none;
+    text-align: center;
+    padding: 60px 32px;
+  }
+  .success-icon {
+    width: 72px; height: 72px;
+    background: rgba(16,185,129,0.1);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 32px;
+  }
+  #successPanel h2 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gray-800);
+    margin-bottom: 10px;
+  }
+  #successPanel p {
+    font-size: 14px;
+    color: var(--gray-600);
+    line-height: 1.6;
+    max-width: 360px;
+    margin: 0 auto;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 540px) {
+    .components-grid { grid-template-columns: 1fr; }
+    .card-pad, .form-section, .form-footer { padding-left: 20px; padding-right: 20px; }
+    .form-header { padding: 20px; }
+    .progress-bar-wrap { padding: 14px 20px 0; }
+    .section-header { margin-left: -20px; padding-left: 20px; }
+    .form-divider { margin: 20px -20px; }
+    .radio-group:not(.column) { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<nav class="topbar">
+  <div class="topbar-left">
+    <div class="dc-badge">DC</div>
+    <div>
+      <div class="topbar-title">DCO-ISA — Diagnóstico de Competitividad Organizacional</div>
+      <div class="topbar-sub">SES&SI Consulting Group</div>
+    </div>
+  </div>
+  <button class="admin-btn">Admin ▾</button>
+</nav>
+
+<!-- LOGIN PANEL -->
+<div id="loginPanel">
+  <div class="hero">
+    <h1>Diagnóstico de Competitividad<br>Organizacional</h1>
+    <p>Herramienta de diagnóstico organizacional de SES&SI Consulting Group que evalúa 112 indicadores en 8 componentes de competitividad empresarial.</p>
+    <div class="hero-stats">
+      <div class="stat-chip"><span class="stat-num">112</span><span class="stat-label">Indicadores<br>evaluados</span></div>
+      <div class="stat-chip"><span class="stat-num">8</span><span class="stat-label">Componentes<br>estratégicos</span></div>
+      <div class="stat-chip"><span class="stat-num">99</span><span class="stat-label">Preguntas del<br>diagnóstico</span></div>
+      <div class="stat-chip"><span class="stat-num">100%</span><span class="stat-label">Confidencialidad</span></div>
+    </div>
+  </div>
+
+  <div class="main-wrap">
+    <div class="card">
+      <div class="card-pad">
+        <div class="login-title">Iniciar diagnóstico</div>
+        <div class="login-sub">Ingrese el código que le proporcionó su consultor de SES&SI Consulting Group.</div>
+        <label class="field-label">Código de diagnóstico <span class="req">*</span></label>
+        <input type="text" id="codigoInput" class="text-input" placeholder="EJ. DCO-A1BZC3-2025" autocomplete="off" style="text-transform:uppercase;">
+        <div class="error-msg" id="errorMsg">⚠️ Código no válido. Verifique e intente de nuevo.</div>
+        <button class="btn-primary" onclick="iniciarDiagnostico()">Comenzar diagnóstico →</button>
+        <div class="login-note">Si no tiene un código, comuníquese con su consultor asignado.</div>
+      </div>
+    </div>
+
+    <div class="section-title">Componentes del Diagnóstico</div>
+    <div class="components-grid">
+      <div class="comp-item">
+        <div class="comp-icon" style="background:rgba(59,130,246,0.1);color:#3b82f6;">🏢</div>
+        <div><div class="comp-name">A) Cultura Organizacional</div><div class="comp-range">Indicadores 001–111</div></div>
+      </div>
+      <div class="comp-item">
+        <div class="comp-icon" style="background:rgba(16,185,129,0.1);color:#10b981;">🤝</div>
+        <div><div class="comp-name">B) Concientización e Integración</div><div class="comp-range">Indicadores B12–B26</div></div>
+      </div>
+      <div class="comp-item">
+        <div class="comp-icon" style="background:rgba(245,158,11,0.1);color:#f59e0b;">👥</div>
+        <div><div class="comp-name">C) Cliente Interno y Externo</div><div class="comp-range">Indicadores C26</div></div>
+      </div>
+      <div class="comp-item">
+        <div class="comp-icon" style="background:rgba(139,92,246,0.1);color:#8b5cf6;">💬</div>
+        <div><div class="comp-name">D) Comunicación y Toma de Decisiones</div><div class="comp-range">Indicadores D30–D06</div></div>
+      </div>
+      <div class="comp-item">
+        <div class="comp-icon" style="background:rgba(239,68,68,0.1);color:#ef4444;">⚡</div>
+        <div><div class="comp-name">E) Potencial Organizacional</div><div class="comp-range">Indicadores E67–E87</div></div>
+      </div>
+      <div class="comp-item">
+        <div class="comp-icon" style="background:rgba(6,182,212,0.1);color:#06b6d4;">📊</div>
+        <div><div class="comp-name">F) Calidad y Productividad</div><div class="comp-range">Indicadores F92–F96</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FORMULARIO PANEL -->
+<div id="formPanel">
+  <div class="main-wrap" style="margin-top:16px;">
+    <div class="card" style="border-radius:16px;overflow:hidden;">
+
+      <div class="form-header">
+        <div class="form-header-top">
+          <span class="form-badge">🔒 CONFIDENCIAL</span>
+          <button class="back-btn" onclick="volverInicio()">← Salir</button>
+        </div>
+        <h2>Diagnóstico de Competitividad Organizacional</h2>
+        <p id="codigoDisplay">Código: —</p>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-info">
+          <span id="progressLabel">Sección 1 de 8 — Datos Generales</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:5%"></div></div>
+      </div>
+
+      <form id="dcoForm" onsubmit="return false;">
+
+        <!-- ══ SECCIÓN 1: DATOS GENERALES ══ -->
+        <div class="form-section">
+          <div class="section-header">
+            <h3>📋 Sección 1 — Datos Generales</h3>
+            <p>Información del colaborador (puede responderse de manera anónima)</p>
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">1</span><span>Nombre completo: <em style="font-size:12px;color:var(--gray-400)">(Esta encuesta puede responderse de manera ANÓNIMA)</em></span></div>
+            <input type="text" class="text-input" name="q1" placeholder="Su nombre o puede dejarlo en blanco">
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">2</span><span>Departamento: <span class="q-required">*</span></span></div>
+            <input type="text" class="text-input" name="q2" placeholder="Ej. Recursos Humanos, Producción, Ventas..." required>
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">3</span><span>Puesto actual:</span></div>
+            <input type="text" class="text-input" name="q3" placeholder="Su puesto actual">
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">—</span><span>Nivel dentro de la empresa:</span></div>
+            <div class="radio-group column" id="rg_nivel"></div>
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">4</span><span>Experiencia total en años de trabajo</span></div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <div style="flex:1;min-width:120px;"><label class="field-label" style="text-transform:none;font-size:12px;">Años</label><input type="number" class="text-input" name="q4a" placeholder="0" min="0" max="60"></div>
+              <div style="flex:1;min-width:120px;"><label class="field-label" style="text-transform:none;font-size:12px;">Meses</label><input type="number" class="text-input" name="q4b" placeholder="0" min="0" max="11"></div>
+            </div>
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">5</span><span>Edad (años):</span></div>
+            <input type="number" class="text-input" name="q5" placeholder="Ej. 35" min="15" max="80" style="max-width:180px;">
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">6</span><span>Puestos ocupados en esta empresa (en orden cronológico, del más antiguo al actual)</span></div>
+            <textarea class="text-input" name="q6" placeholder="Especificar puesto y año y/o meses..."></textarea>
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">7</span><span>Antigüedad en esta empresa:</span></div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <div style="flex:1;min-width:120px;"><label class="field-label" style="text-transform:none;font-size:12px;">Años</label><input type="number" class="text-input" name="q7a" placeholder="0" min="0" max="60"></div>
+              <div style="flex:1;min-width:120px;"><label class="field-label" style="text-transform:none;font-size:12px;">Meses</label><input type="number" class="text-input" name="q7b" placeholder="0" min="0" max="11"></div>
+            </div>
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">8</span><span>Indique su máxima escolaridad:</span></div>
+            <div class="radio-group column" id="rg_escolaridad"></div>
+            <div style="margin-top:10px;">
+              <label class="field-label" style="margin-bottom:6px;font-size:12px;">¿Cuenta con certificado o título?</label>
+              <div class="radio-group" id="rg_titulo"></div>
+            </div>
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">9</span><span>Cursos de actualización y/o entrenamiento por parte de esta empresa:</span></div>
+            <div class="check-group" id="cg_cursos"></div>
+          </div>
+        </div>
+
+        <div class="form-divider"></div>
+
+        <!-- ══ SECCIÓN 2: CULTURA ORGANIZACIONAL ══ -->
+        <div class="form-section">
+          <div class="section-header">
+            <h3>🏢 Sección 2 — Cultura Organizacional</h3>
+            <p>Componente A — Conocimiento y pertenencia</p>
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">10</span><span>¿Conoce la descripción del puesto?</span></div>
+            <div class="radio-group" id="rg_q10"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">11</span><span>Mencione tres funciones específicas de su puesto.</span></div>
+            <textarea class="text-input" name="q11" placeholder="1. ...\n2. ...\n3. ..."></textarea>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">12</span><span>Mencione tres objetivos principales en los que contribuye con su función en la empresa.</span></div>
+            <textarea class="text-input" name="q12" placeholder="1. ...\n2. ...\n3. ..."></textarea>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">13</span><span>¿Conoce la misión o razón de ser de la empresa?</span></div>
+            <div class="radio-group" id="rg_q13"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">14</span><span>¿Conoce la filosofía de la empresa?</span></div>
+            <div class="radio-group" id="rg_q14"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">15</span><span>¿Conoce la estructura de la empresa (organigrama)?</span></div>
+            <div class="radio-group" id="rg_q15"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">16</span><span>¿Conoce la historia de la empresa?</span></div>
+            <div class="radio-group" id="rg_q16"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">17</span><span>¿Conoce qué compromisos tiene la empresa en el presente y en el futuro?</span></div>
+            <div class="radio-group" id="rg_q17"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">18</span><span>Mencione tres objetivos principales de la empresa.</span></div>
+            <textarea class="text-input" name="q18" placeholder="1. ...\n2. ...\n3. ..."></textarea>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">19</span><span>Mencione tres valores y normas morales/éticas de la empresa.</span></div>
+            <textarea class="text-input" name="q19" placeholder="1. ...\n2. ...\n3. ..."></textarea>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">20</span><span>Mencione los productos y/o servicios principales que ofrece la empresa.</span></div>
+            <textarea class="text-input" name="q20" placeholder="Describa los productos/servicios..."></textarea>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">21</span><span>¿Conoce las políticas y procedimientos que norma la empresa?</span></div>
+            <div class="radio-group" id="rg_q21"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">22</span><span>¿Conoce las metas de su departamento?</span></div>
+            <div class="radio-group" id="rg_q22"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">23</span><span>Mencione tres objetivos suyos dentro de la empresa, con qué frecuencia los miden y sus criterios de medición.</span></div>
+            <textarea class="text-input" name="q23" placeholder="Objetivo 1 — Frecuencia — Criterio..."></textarea>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">24</span><span>¿Conoce los procedimientos, metodologías e instructivos para realizar su trabajo?</span></div>
+            <div class="radio-group" id="rg_q24"></div>
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">25</span><span>Mencione las fortalezas, debilidades, amenazas y oportunidades de la empresa (FODA):</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px;">
+              <div>
+                <label class="field-label" style="color:#10b981;font-size:11px;">💪 FORTALEZAS (3)</label>
+                <textarea class="text-input" name="q25f" placeholder="1. ...\n2. ...\n3. ..." style="min-height:70px;"></textarea>
+              </div>
+              <div>
+                <label class="field-label" style="color:#ef4444;font-size:11px;">⚠️ DEBILIDADES (3)</label>
+                <textarea class="text-input" name="q25d" placeholder="1. ...\n2. ...\n3. ..." style="min-height:70px;"></textarea>
+              </div>
+              <div>
+                <label class="field-label" style="color:#f59e0b;font-size:11px;">🌪️ AMENAZAS (3)</label>
+                <textarea class="text-input" name="q25a" placeholder="1. ...\n2. ...\n3. ..." style="min-height:70px;"></textarea>
+              </div>
+              <div>
+                <label class="field-label" style="color:#3b82f6;font-size:11px;">✨ OPORTUNIDADES (3)</label>
+                <textarea class="text-input" name="q25o" placeholder="1. ...\n2. ...\n3. ..." style="min-height:70px;"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">26</span><span>¿Conoce los planes y programas de trabajo de su área?</span></div>
+            <div class="radio-group" id="rg_q26"></div>
+          </div>
+        </div>
+
+        <div class="form-divider"></div>
+
+        <!-- ══ SECCIÓN 3: COMUNICACIÓN ══ -->
+        <div class="form-section">
+          <div class="section-header">
+            <h3>💬 Sección 3 — Comunicación y Motivación</h3>
+            <p>Componente D — Toma de decisiones</p>
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">27</span><span>¿Cómo considera la comunicación en la empresa?</span></div>
+            <div class="radio-group" id="rg_q27"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">28</span><span>¿Cuáles son sus aspiraciones dentro de la empresa?</span></div>
+            <div class="check-group" id="cg_q28"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">29</span><span>Considera que sus actividades en la empresa son:</span></div>
+            <div class="radio-group column" id="rg_q29"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">30</span><span>¿Mantiene comunicación con su jefe inmediato?</span></div>
+            <div class="radio-group" id="rg_q30"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">31</span><span>¿Se preocupa su jefe por sus problemas (de trabajo y personales)?</span></div>
+            <div class="radio-group" id="rg_q31"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">32</span><span>¿Su jefe apoya su desarrollo en la organización?</span></div>
+            <div class="radio-group" id="rg_q32"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">33</span><span>¿Se le proporciona la capacitación y el adiestramiento necesarios para el cumplimiento de su trabajo y desarrollo profesional?</span></div>
+            <div class="radio-group" id="rg_q33"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">34</span><span>¿Qué requiere para el mejor desempeño de su trabajo?</span></div>
+            <div class="check-group" id="cg_q34"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">35</span><span>¿Ha hecho sugerencias para mejorar su trabajo?</span></div>
+            <div class="radio-group" id="rg_q35"></div>
+            <div style="margin-top:10px;">
+              <label class="field-label" style="font-size:12px;">¿Cuántas sugerencias aproximadamente ha hecho en el año?</label>
+              <input type="number" class="text-input" name="q35b" placeholder="0" min="0" style="max-width:150px;">
+            </div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">36</span><span>Indique tres mejoras que se pueden hacer en su área de trabajo.</span></div>
+            <textarea class="text-input" name="q36" placeholder="1. ...\n2. ...\n3. ..."></textarea>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">37</span><span>¿Cómo han sido aceptadas sus sugerencias para mejorar la organización?</span></div>
+            <div class="radio-group column" id="rg_q37"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">38</span><span>¿En cuántas actividades ha participado representando oficialmente a la empresa?</span></div>
+            <input type="number" class="text-input" name="q38" placeholder="0" min="0" style="max-width:150px;">
+          </div>
+        </div>
+
+        <div class="form-divider"></div>
+
+        <!-- ══ SECCIÓN 4: INTEGRACIÓN ══ -->
+        <div class="form-section">
+          <div class="section-header">
+            <h3>🤝 Sección 4 — Integración y Trabajo en Equipo</h3>
+            <p>Componente B — Concientización e integración</p>
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">39</span><span>¿En qué le beneficia hacer su trabajo con calidad?</span></div>
+            <div class="check-group" id="cg_q39"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">40</span><span>¿En qué casos se forman equipos de trabajo?</span></div>
+            <div class="check-group column" id="cg_q40"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">41</span><span>¿De qué manera se resuelven los problemas en su área de trabajo?</span></div>
+            <div class="radio-group column" id="rg_q41"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">42</span><span>¿Recibe reconocimientos por sus logros en la empresa?</span></div>
+            <div class="radio-group" id="rg_q42a"></div>
+            <div style="margin-top:10px;">
+              <label class="field-label" style="font-size:12px;">¿O solo recibe amonestaciones cuando falla?</label>
+              <div class="radio-group" id="rg_q42b"></div>
+            </div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">43</span><span>¿Cumple su compromiso con la empresa…?</span></div>
+            <div class="radio-group column" id="rg_q43"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">44</span><span>La comunicación que existe en la empresa respecto a objetivos, compromisos, prioridades, futuro, políticas, promociones, etc., es:</span></div>
+            <div class="radio-group" id="rg_q44"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">45</span><span>¿Existe confianza sobre el trabajo que realiza?</span></div>
+            <div class="radio-group" id="rg_q45"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">46</span><span>¿Existe credibilidad dentro de su área de trabajo?</span></div>
+            <div class="radio-group" id="rg_q46"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">47</span><span>¿Podría proporcionar un conocimiento adicional a sus compañeros?</span></div>
+            <div class="radio-group" id="rg_q47"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">48</span><span>¿Podría aprender de sus compañeros?</span></div>
+            <div class="radio-group" id="rg_q48"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">49</span><span>La mayoría del personal de la empresa sabe ver y escuchar los argumentos que se le presentan.</span></div>
+            <div class="radio-group" id="rg_q49"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">50</span><span>¿Su jefe inmediato le delega actividades?</span></div>
+            <div class="radio-group" id="rg_q50"></div>
+          </div>
+        </div>
+
+        <div class="form-divider"></div>
+
+        <!-- ══ SECCIÓN 5: COMPETITIVIDAD ══ -->
+        <div class="form-section">
+          <div class="section-header">
+            <h3>⚡ Sección 5 — Competitividad y Mercado</h3>
+            <p>Componente E — Potencial organizacional</p>
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">51</span><span>Competir es participar con otros mejores o iguales que usted, pero lo importante es salir exitoso en cualquier actividad.</span></div>
+            <div class="radio-group" id="rg_q51"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">52</span><span>El Tratado de Libre Comercio da oportunidad a que otras empresas del mundo participen en nuestro mercado quitándonos el liderazgo.</span></div>
+            <div class="radio-group" id="rg_q52"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">53</span><span>¿Qué define la imagen y prestigio de una organización?</span></div>
+            <div class="check-group" id="cg_q53"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">54</span><span>¿De quién depende hacer las cosas bien desde la primera vez?</span></div>
+            <div class="radio-group column" id="rg_q54"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">55</span><span>El desperdicio afecta las utilidades de la empresa.</span></div>
+            <div class="radio-group" id="rg_q55"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">56</span><span>Al efectuar sus actividades es necesaria una mayor supervisión para poder prevenir o mejorar.</span></div>
+            <div class="radio-group" id="rg_q56"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">57</span><span>Los productos o servicios que ofrece la empresa con respecto a los extranjeros son:</span></div>
+            <div class="radio-group" id="rg_q57"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">58</span><span>¿Cuándo la empresa requiere de un esfuerzo adicional cuenta con usted?</span></div>
+            <div class="radio-group column" id="rg_q58"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">59</span><span>Su familia y amigos conocen el lugar donde trabaja y los productos o servicios que ofrece la empresa.</span></div>
+            <div class="radio-group column" id="rg_q59"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">60</span><span>Ser el mejor en su trabajo es importante para:</span></div>
+            <div class="check-group" id="cg_q60"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">61</span><span>¿Puede usted contribuir a la permanencia y crecimiento de la empresa?</span></div>
+            <div class="radio-group" id="rg_q61"></div>
+          </div>
+        </div>
+
+        <div class="form-divider"></div>
+
+        <!-- ══ SECCIÓN 6: VALORES ══ -->
+        <div class="form-section">
+          <div class="section-header">
+            <h3>⭐ Sección 6 — Valores y Calidad</h3>
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">62</span><span>Clasifique los siguientes conceptos con <strong>1</strong> (importante) o <strong>2</strong> (menos importante):</span></div>
+            <table class="matrix-table">
+              <thead><tr><th>Concepto</th><th>Clasificación</th></tr></thead>
+              <tbody id="valores-table"></tbody>
+            </table>
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">63</span><span>El grado de satisfacción de las necesidades del cliente, es una definición de calidad.</span></div>
+            <div class="radio-group" id="rg_q63"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">64</span><span>Efectuar una actividad con seguridad es importante.</span></div>
+            <div class="radio-group" id="rg_q64"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">65</span><span>Hacer las cosas bien desde la primera vez depende de:</span></div>
+            <div class="radio-group column" id="rg_q65"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">66</span><span>¿Considera que la calidad de actividades, personas y productos se puede medir?</span></div>
+            <div class="radio-group" id="rg_q66"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">67</span><span>Mencione cinco indicadores de calidad que actualmente llevan en su área de trabajo.</span></div>
+            <textarea class="text-input" name="q67" placeholder="1. ...\n2. ...\n3. ...\n4. ...\n5. ..."></textarea>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">68</span><span>Día con día es necesario buscar la perfección.</span></div>
+            <div class="radio-group" id="rg_q68"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">69</span><span>Todo esfuerzo es mejor desarrollado individualmente que en grupo.</span></div>
+            <div class="radio-group" id="rg_q69"></div>
+          </div>
+        </div>
+
+        <div class="form-divider"></div>
+
+        <!-- ══ SECCIÓN 7: LIDERAZGO ══ -->
+        <div class="form-section">
+          <div class="section-header">
+            <h3>🏆 Sección 7 — Liderazgo Organizacional</h3>
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">70</span><span>¿Considera que la empresa es líder nacional?</span></div>
+            <div class="radio-group" id="rg_q70"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">71</span><span>¿Considera que la empresa es líder internacional?</span></div>
+            <div class="radio-group" id="rg_q71"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">72</span><span>Indique en qué puede contribuir para que su empresa sea líder internacionalmente.</span></div>
+            <textarea class="text-input" name="q72" placeholder="Sus ideas y propuestas..."></textarea>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">73</span><span>Exprese las características que considera tiene una empresa de clase mundial.</span></div>
+            <textarea class="text-input" name="q73" placeholder="Características de una empresa de clase mundial..."></textarea>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">74</span><span>¿Considera que la productividad es obtener más, con la calidad deseada y con los mismos recursos?</span></div>
+            <div class="radio-group" id="rg_q74"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">75</span><span>¿Considera que la empresa le da seguridad para su familia?</span></div>
+            <div class="radio-group" id="rg_q75"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">76</span><span>¿Considera que una empresa de éxito tiene personal de éxito?</span></div>
+            <div class="radio-group" id="rg_q76"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">77</span><span>Mencione tres aspectos que estén afectando el crecimiento de la empresa.</span></div>
+            <textarea class="text-input" name="q77" placeholder="1. ...\n2. ...\n3. ..."></textarea>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">78</span><span>La organización se asegura de tener orden, disciplina, limpieza y seguridad en todas las áreas de trabajo.</span></div>
+            <div class="radio-group" id="rg_q78"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">79</span><span>¿Sabe qué planes futuros existen en la empresa y qué es lo que se espera de usted?</span></div>
+            <div class="radio-group" id="rg_q79"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">80</span><span>Una empresa competitiva requiere que también las personas que allí colaboran sean competitivas.</span></div>
+            <div class="radio-group" id="rg_q80"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">81</span><span>¿Quién considera que sabe mejor su trabajo, los elementos que utiliza, las mejoras y el control del mismo?</span></div>
+            <div class="radio-group column" id="rg_q81"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">82</span><span>¿Considera que aquella persona que le solicita un trabajo para efectuar una operación o proceso posterior al suyo, es un cliente?</span></div>
+            <div class="radio-group" id="rg_q82"></div>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">83</span><span>Mencione tres formas de desperdicio (desecho) que se están dando en su empresa.</span></div>
+            <textarea class="text-input" name="q83" placeholder="1. ...\n2. ...\n3. ..."></textarea>
+          </div>
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">84</span><span>¿Considera que una empresa es competitiva cuando tiene?</span></div>
+            <div class="check-group" id="cg_q84"></div>
+          </div>
+        </div>
+
+        <div class="form-divider"></div>
+
+        <!-- ══ SECCIÓN 8: MERCADO ══ -->
+        <div class="form-section">
+          <div class="section-header">
+            <h3>📊 Sección 8 — Análisis de Mercado y Competidores</h3>
+            <p>Componente F — Calidad y Productividad</p>
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">85</span><span>¿Quiénes son los competidores más importantes de su empresa a nivel nacional e internacional?</span></div>
+            <textarea class="text-input" name="q85" placeholder="Nombre de los competidores..."></textarea>
+          </div>
+
+          <div class="info-box">
+            <strong>Instrucciones para la matriz de competitividad:</strong><br>
+            Indique cómo se encuentra su empresa en relación con los competidores señalados:<br>
+            <strong>S</strong> = Su empresa es <em>Superior</em> &nbsp;|&nbsp;
+            <strong>M</strong> = Más o menos <em>igual</em> &nbsp;|&nbsp;
+            <strong>I</strong> = Su empresa es <em>Inferior</em> &nbsp;|&nbsp;
+            <strong>N</strong> = No conoce la información
+          </div>
+
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th style="min-width:200px;">Indicador</th>
+                <th>Calificación</th>
+              </tr>
+            </thead>
+            <tbody id="competidores-table"></tbody>
+          </table>
+
+          <div class="q-block" style="margin-top:20px;">
+            <div class="q-label"><span class="q-num">96</span><span>Indique qué porción del mercado tienen los competidores y qué porción tiene su empresa a nivel nacional e internacional.</span></div>
+            <textarea class="text-input" name="q96" placeholder="Descripción de participación de mercado..."></textarea>
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">97</span><span>¿Qué porcentaje de los principales clientes conocen físicamente la empresa?</span></div>
+            <div class="radio-group" id="rg_q97"></div>
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">98</span><span>Mencione los tres productos/servicios principales que ofrece la empresa.</span></div>
+            <textarea class="text-input" name="q98" placeholder="1. ...\n2. ...\n3. ..."></textarea>
+          </div>
+
+          <div class="q-block">
+            <div class="q-label"><span class="q-num">99</span><span>Mencione tres productos/servicios que a su criterio tienen mercado potencial y que podría desarrollar la empresa con los recursos actuales.</span></div>
+            <textarea class="text-input" name="q99" placeholder="1. ...\n2. ...\n3. ..."></textarea>
+          </div>
+
+          <div style="background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(47,128,237,0.08));border:1px solid rgba(47,128,237,0.2);border-radius:12px;padding:18px;text-align:center;margin-top:8px;">
+            <div style="font-size:18px;margin-bottom:6px;">🙏</div>
+            <div style="font-size:15px;font-weight:700;color:var(--navy);font-family:'Plus Jakarta Sans',sans-serif;">¡Gracias por su colaboración!</div>
+            <div style="font-size:13px;color:var(--gray-600);margin-top:4px;">Sus respuestas son confidenciales y serán de gran utilidad para el diagnóstico organizacional.</div>
+          </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="form-footer">
+          <div class="footer-note">Sus respuestas son confidenciales.<br>SES&SI Consulting Group — DCO-ISA</div>
+          <button type="button" class="btn-submit" onclick="enviarFormulario()">Enviar diagnóstico ✓</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS PANEL -->
+<div class="main-wrap">
+  <div id="successPanel" class="card">
+    <div class="success-icon">✅</div>
+    <h2>¡Diagnóstico enviado con éxito!</h2>
+    <p>Gracias por completar el Diagnóstico de Competitividad Organizacional. Sus respuestas han sido registradas de manera confidencial.</p>
+    <button class="btn-primary" style="margin-top:24px;max-width:240px;margin-left:auto;margin-right:auto;display:block;" onclick="volverInicio()">Volver al inicio</button>
+  </div>
+</div>
+
+<script>
+// ── CÓDIGOS VÁLIDOS ──
+const CODIGOS_VALIDOS = ['DCO-2461F7-2026', 'DCO-DEMO-2026', 'DCO-TEST-2026'];
+
+// ── DATOS DE OPCIONES ──
+const siNo = ['Sí', 'No'];
+const ciertoFalso = ['Cierto', 'Falso'];
+
+const optionsMap = {
+  rg_nivel: ['Director','Gerente I','Gerente II','Jefe','Supervisor','Empleado','Sindicalizado'],
+  rg_escolaridad: ['Primaria','Secundaria','Técnico especialista','Preparatoria','Profesional','Maestría','Doctorado'],
+  rg_titulo: ['Sí','No'],
+  cg_cursos: ['Técnicos','Del producto / servicio','De su proceso','Superación','Administrativos','Integración','Relaciones Humanas','Sist. Computacionales','Planeación','Herramientas','Calidad','Maquinaria y Eq.','Productividad','Seguridad','Higiene','Admón. p/objetivos'],
+  rg_q10: siNo, rg_q13: siNo, rg_q14: siNo, rg_q15: siNo, rg_q16: siNo, rg_q17: siNo,
+  rg_q21: siNo, rg_q22: siNo, rg_q24: siNo, rg_q26: siNo,
+  rg_q27: ['Buena','Regular','Mala','No existe'],
+  cg_q28: ['Puesto Superior','Aprendizaje','Mayores ingresos','Perfeccionamiento en el puesto'],
+  rg_q29: ['Muy importante','De apoyo','Mayores ingresos','Cumplimiento en tiempo'],
+  rg_q30: siNo, rg_q31: siNo, rg_q32: siNo, rg_q33: siNo,
+  cg_q34: ['Capacitación','Adiestramiento','Apoyo','Claridad en sus objetivos'],
+  rg_q35: ['Sí','No','Ocasionalmente'],
+  rg_q37: ['Con gusto','Indiferente','No se toman en cuenta'],
+  cg_q39: ['Económicamente','Personalmente','Profesionalmente','En nada'],
+  cg_q40: ['Para resolver problemas','Para desarrollar actividades importantes o proyectos','Para otro tipo de actividades'],
+  rg_q41: ['Individualmente','Participativamente','Mediante jefes inmediatos'],
+  rg_q42a: siNo,
+  rg_q42b: ['Siempre','Nunca','Ocasionalmente'],
+  rg_q43: ['Diariamente','Ocasionalmente','Depende de la actividad o momento','Casi nunca'],
+  rg_q44: ['Buena','Regular','No existe'],
+  rg_q45: siNo, rg_q46: siNo, rg_q47: siNo, rg_q48: siNo, rg_q49: siNo, rg_q50: siNo,
+  rg_q51: ciertoFalso, rg_q52: ciertoFalso,
+  cg_q53: ['Calidad','Precio','Tecnología','Costo','Servicio','Gente'],
+  rg_q54: ['De todos y cada uno de nosotros','De la maquinaria','Del equipo y herramientas','De sus compañeros y jefes'],
+  rg_q55: ciertoFalso, rg_q56: ciertoFalso,
+  rg_q57: ['Mejores','Iguales','Pueden ser mejores','Pueden ser iguales'],
+  rg_q58: ['Siempre','Ocasionalmente','Casi nunca','Depende'],
+  rg_q59: ['Algunos','La mayoría','Ninguno'],
+  cg_q60: ['Usted','La mayoría','Ninguno'],
+  rg_q61: siNo,
+  rg_q63: ciertoFalso, rg_q64: ciertoFalso,
+  rg_q65: ['Todos y cada uno de nosotros','Los jefes superiores','Otros departamentos','Sus compañeros y jefes'],
+  rg_q66: ciertoFalso, rg_q68: ciertoFalso, rg_q69: ciertoFalso,
+  rg_q70: siNo, rg_q71: siNo, rg_q74: siNo,
+  rg_q75: ciertoFalso, rg_q76: ciertoFalso,
+  rg_q78: ciertoFalso, rg_q79: siNo,
+  rg_q80: ['Sí','No','No sé'],
+  rg_q81: ['Usted','Su supervisor o jefe inmediato','Otros departamentos'],
+  rg_q82: ciertoFalso,
+  cg_q84: ['Calidad','Costos bajos','Buen servicio','Alta tecnología'],
+  rg_q97: ['0%','10%','20%','30%','40%','50%','60%','70%','80%','90%','100%'],
+};
+
+const valores62 = ['Lealtad','Respeto','Puntualidad','Confianza','Humildad','Compromiso','Credibilidad','Honradez','Servicio','Perseverancia','Entrega total','Responsabilidad','Iniciativa','Poner lo mejor de uno'];
+
+const competidoresItems = [
+  [86,'La reputación total en el mercado'],
+  [87,'La competitividad de precios'],
+  [88,'La cartera de productos o servicios ofrecidos vs necesidades del mercado'],
+  [89,'La efectividad de las mejoras año con año'],
+  [90,'El servicio y rapidez de entrega'],
+  [91,'La conformidad a especificaciones del cliente'],
+  [92,'La durabilidad del producto o servicio'],
+  [93,'La estética o presentación del producto o servicio'],
+  [94,'La competitividad en costo'],
+  [95,'La tecnología, instalación y garantía del producto o servicio'],
+];
+
+// ── RENDER FUNCTIONS ──
+function makeRadioGroup(containerId, options) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const isRow = !el.classList.contains('column') && options.length <= 4;
+  if (!isRow) el.classList.add('column');
+  options.forEach(opt => {
+    const btn = document.createElement('label');
+    btn.className = 'radio-opt';
+    btn.innerHTML = `<input type="radio" name="${containerId}" value="${opt}"><span class="radio-dot"></span>${opt}`;
+    btn.onclick = () => {
+      el.querySelectorAll('.radio-opt').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      updateProgress();
+    };
+    el.appendChild(btn);
+  });
+}
+
+function makeCheckGroup(containerId, options) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  options.forEach(opt => {
+    const btn = document.createElement('label');
+    btn.className = 'check-opt';
+    btn.innerHTML = `<input type="checkbox" name="${containerId}" value="${opt}"><span class="check-box"></span>${opt}`;
+    btn.onclick = () => btn.classList.toggle('selected');
+    el.appendChild(btn);
+  });
+}
+
+function buildValoresTable() {
+  const tbody = document.getElementById('valores-table');
+  valores62.forEach(v => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${v}</td><td><select name="valor_${v}"><option value="">—</option><option value="1">1 — Importante</option><option value="2">2 — Menos importante</option></select></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function buildCompetidoresTable() {
+  const tbody = document.getElementById('competidores-table');
+  competidoresItems.forEach(([num, label]) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><strong>${num}.</strong> ${label}</td><td><select name="comp_${num}"><option value="">—</option><option value="S">S — Superior</option><option value="M">M — Igual</option><option value="I">I — Inferior</option><option value="N">N — No sé</option></select></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderAll() {
+  Object.entries(optionsMap).forEach(([id, opts]) => {
+    if (id.startsWith('cg_')) makeCheckGroup(id, opts);
+    else makeRadioGroup(id, opts);
+  });
+  buildValoresTable();
+  buildCompetidoresTable();
+}
+
+// ── PROGRESS ──
+function updateProgress() {
+  const radios = document.querySelectorAll('#dcoForm .radio-opt.selected').length;
+  const textareas = [...document.querySelectorAll('#dcoForm textarea')].filter(t=>t.value.trim().length>0).length;
+  const inputs = [...document.querySelectorAll('#dcoForm input[type=text], #dcoForm input[type=number]')].filter(t=>t.value.trim().length>0).length;
+  const total = 60;
+  const filled = Math.min(radios + Math.round(textareas*2) + Math.round(inputs*0.5), total);
+  const pct = Math.round((filled / total) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+}
+
+// ── INICIO / VALIDACIÓN ──
+function iniciarDiagnostico() {
+  const codigo = document.getElementById('codigoInput').value.trim().toUpperCase();
+  const err = document.getElementById('errorMsg');
+  if (!codigo) { err.textContent = '⚠️ Por favor ingrese su código de diagnóstico.'; err.style.display='block'; return; }
+  if (!CODIGOS_VALIDOS.includes(codigo)) { err.textContent = '⚠️ Código no válido. Verifique e intente de nuevo.'; err.style.display='block'; return; }
+  err.style.display = 'none';
+  document.getElementById('loginPanel').style.display = 'none';
+  document.getElementById('formPanel').style.display = 'block';
+  document.getElementById('codigoDisplay').textContent = 'Código: ' + codigo;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('codigoInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') iniciarDiagnostico();
+});
+
+function volverInicio() {
+  document.getElementById('formPanel').style.display = 'none';
+  document.getElementById('successPanel').style.display = 'none';
+  document.getElementById('loginPanel').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── CONFIGURACIÓN ── Pega aquí tu URL de Google Apps Script
+const APPS_SCRIPT_URL = 'PEGA_AQUI_TU_URL_DE_APPS_SCRIPT';
+
+// ── RECOLECTAR RESPUESTAS ──
+function recolectarRespuestas() {
+  const data = {};
+  data['Fecha y hora'] = new Date().toLocaleString('es-MX');
+  data['Código diagnóstico'] = document.getElementById('codigoDisplay').textContent.replace('Código: ','');
+
+  // Inputs de texto y número
+  document.querySelectorAll('#dcoForm input[type=text], #dcoForm input[type=number]').forEach(el => {
+    if (el.name) data[el.name] = el.value;
+  });
+  // Textareas
+  document.querySelectorAll('#dcoForm textarea').forEach(el => {
+    if (el.name) data[el.name] = el.value;
+  });
+  // Radios seleccionados
+  document.querySelectorAll('#dcoForm .radio-opt.selected input').forEach(el => {
+    data[el.name] = el.value;
+  });
+  // Checkboxes seleccionados
+  const checks = {};
+  document.querySelectorAll('#dcoForm .check-opt.selected input').forEach(el => {
+    if (!checks[el.name]) checks[el.name] = [];
+    checks[el.name].push(el.value);
+  });
+  Object.entries(checks).forEach(([k,v]) => data[k] = v.join(', '));
+  // Selects (matrix)
+  document.querySelectorAll('#dcoForm select').forEach(el => {
+    if (el.name) data[el.name] = el.value;
+  });
+  return data;
+}
+
+// ── ENVÍO ──
+async function enviarFormulario() {
+  const req = document.querySelector('#dcoForm [required]');
+  if (req && !req.value.trim()) {
+    req.focus();
+    req.style.borderColor = 'var(--red)';
+    setTimeout(() => req.style.borderColor = '', 2000);
+    alert('Por favor complete el campo de Departamento (requerido).');
+    return;
+  }
+
+  const btn = document.querySelector('.btn-submit');
+  btn.textContent = 'Enviando... ⏳';
+  btn.disabled = true;
+
+  const respuestas = recolectarRespuestas();
+
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(respuestas)
+    });
+  } catch (e) {
+    // no-cors no lanza error real; continuamos
+  }
+
+  document.getElementById('formPanel').style.display = 'none';
+  document.getElementById('successPanel').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── INIT ──
+renderAll();
+document.getElementById('dcoForm').addEventListener('input', updateProgress);
+</script>
+</body>
+</html>
